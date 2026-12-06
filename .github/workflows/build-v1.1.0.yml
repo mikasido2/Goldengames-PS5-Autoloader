@@ -47,6 +47,22 @@ jobs:
           node --check "$APP"
           python3 -m json.tool work/upstream/assets/param.json.template >/dev/null
 
+      - name: Replace payloads with custom elfldr and pldmgr
+        run: |
+          set -euo pipefail
+          # Tạo thư mục payloads nếu upstream chưa có sẵn
+          mkdir -p work/upstream/payloads
+          
+          # Xóa sạch toàn bộ payload mặc định đang có trong mã nguồn upstream
+          rm -f work/upstream/payloads/*.elf
+          rm -f work/upstream/payloads/*.elf.xz
+          rm -f work/upstream/payloads/*.bin
+          
+          # Copy và đổi tên 2 file ELF của bạn vào thư mục build
+          # Lệnh này giả định bạn đã upload elfldr-ps5.elf và pldmgr_v0.6.6.elf lên thư mục gốc của repo
+          cp elfldr-ps5.elf work/upstream/payloads/elfldr.elf
+          cp pldmgr_v0.6.6.elf work/upstream/payloads/pldmgr.elf
+
       - name: Build installer ELF
         working-directory: work/upstream
         env:
